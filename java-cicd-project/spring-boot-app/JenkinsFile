@@ -48,20 +48,24 @@ pipeline {
             }
         }
 
-        // Stage 4: OWASP Dependency Check
+       
+                // Stage 4: OWASP Dependency Check
         stage('Dependency Check') {
             steps {
-                sh '''
-                    mkdir -p "$WORKSPACE/odc-data"
-                    mkdir -p "$WORKSPACE/dependency-check-report"
+                withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
+                    sh '''
+                        mkdir -p "$WORKSPACE/odc-data"
+                        mkdir -p "$WORKSPACE/dependency-check-report"
 
-                    /opt/dependency-check/bin/dependency-check.sh \
-                    --project "Project_01_DependencyCheck_Docker" \
-                    --scan java-cicd-project/spring-boot-app \
-                    --format HTML \
-                    --data "$WORKSPACE/odc-data" \
-                    --out "$WORKSPACE/dependency-check-report"
-                '''
+                        /opt/dependency-check/bin/dependency-check.sh \
+                        --project "Project_01_DependencyCheck_Docker" \
+                        --scan java-cicd-project/spring-boot-app \
+                        --format HTML \
+                        --data "$WORKSPACE/odc-data" \
+                        --out "$WORKSPACE/dependency-check-report" \
+                        --nvdApiKey "$NVD_API_KEY"
+                    '''
+                }
             }
         }
 
